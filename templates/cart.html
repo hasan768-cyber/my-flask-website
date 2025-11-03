@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+{% block title %}Your Cart - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="section-title">Your Shopping Cart</h2>
+
+    {% if not cart_items %}
+        <div class="cart-empty">
+            <p>Your cart is empty.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary" style="margin-top: 1rem;">Start Shopping</a>
+        </div>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                <tr>
+                    <td>
+                        <div class="cart-product-info">
+                            <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                            <div>
+                                <strong>{{ item.name }}</strong>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ "%.2f"|format(item.price) }} BDT</td>
+                    <td>
+                        <form action="{{ url_for('update_cart', product_id=item.id) }}" method="POST" class="cart-quantity-form">
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="cart-quantity-input">
+                            <button type="submit" class="btn btn-secondary" style="padding: 0.5rem;">Update</button>
+                        </form>
+                    </td>
+                    <td>{{ "%.2f"|format(item.price * item.quantity) }} BDT</td>
+                    <td>
+                        <form action="{{ url_for('remove_from_cart', product_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger" style="padding: 0.5rem 0.75rem;">&times;</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Grand Total:</span>
+                <span>{{ "%.2f"|format(total_price) }} BDT</span>
+            </div>
+            <form action="{{ url_for('buy_now') }}" method="POST">
+                <button type="submit" class="btn btn-primary">Buy Now (Mock Checkout)</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% block title %}{{ product.name }} - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container product-detail-container">
+    <div class="product-detail-image">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    </div>
+    <div class="product-detail-info">
+        <h1 class="product-detail-name">{{ product.name }}</h1>
+        <p class="product-detail-price">{{ "%.2f"|format(product.price) }} BDT</p>
+        
+        <p class="product-detail-description">
+            {{ product.description }}
+        </p>
+        
+        <div class="product-detail-stock">
+            Stock: <strong>{{ product.stock }}</strong>
+        </div>
+
+        <div class="product-actions">
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" style="flex: 1;">
+                <button type="submit" class="btn btn-secondary">Add to Cart</button>
+            </form>
+            
+            <a href="{{ url_for('buy_now_form', product_id=product.id) }}" class="btn btn-primary" style="flex: 1;">
+                Buy Now
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% block title %}All Products - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="section-title">Our Collection</h2>
+
+    <nav class="filter-bar">
+        <a href="{{ url_for('products') }}" class="all {% if not selected_category %}active{% endif %}">All</a>
+        {% for category in categories %}
+            <a href="{{ url_for('products', category=category.category) }}" 
+               class="{% if selected_category == category.category %}active{% endif %}">
+               {{ category.category }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+        
+        <div class="product-card">
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card-link">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                </div>
+            </a>
+            
+            <div class="product-info" style="padding-top: 0;">
+                <p class="product-price">{{ "%.2f"|format(product.price) }} BDT</p>
+                <div class="product-actions">
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" style="flex: 1;">
+                        <button type="submit" class="btn btn-secondary">Add to Cart</button>
+                    </form>
+                    <a href="{{ url_for('buy_now_form', product_id=product.id) }}" class="btn btn-primary" style="flex: 1;">
+                        Buy Now
+                    </a>
+                </div>
+            </div>
+        </div> 
+        
+        {% endfor %} </div> </div>
+{% endblock %}

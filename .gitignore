@@ -1,0 +1,14 @@
+```gitignore
+# Python virtual environment
+venv/
+
+# Environment variables (SECRET file!)
+.env
+
+# Flask instance folder (contains database)
+instance/
+
+# Python cache
+__pycache__/
+*.pyc
+```

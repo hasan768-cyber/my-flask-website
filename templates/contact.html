@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block title %}Contact Us - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container" style="max-width: 800px;">
+        <h2 class="form-title">Contact Us</h2>
+        <p style="text-align: center; margin-bottom: 2rem;">
+            Have any questions? Fill out the form below to get in touch with us.
+        </p>
+
+        <form action="{{ url_for('contact') }}" method="POST">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Your Email</label>
+                <input type="email" id="email" name="email" class="form-control" required>
+            </div>
+           
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" class="form-control" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+        </form>
+
+        <hr style="margin: 3rem 0;">
+
+        <div style="text-align: center;">
+            <h3 style="margin-bottom: 1rem;">Or knock us directly on WhatsApp</h3>
+            
+            <a href="https://wa.me/8801629797247" target="_blank" class="btn btn-whatsapp">
+                Chat on WhatsApp
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

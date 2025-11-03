@@ -1,0 +1,33 @@
+{% extends 'layout.html' %}
+{% block title %}Select Online Payment Method - Zyrae{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px;">
+    <h2 class="form-title">Select Payment Method</h2>
+    
+    <div class="cart-total" style="margin-bottom: 2rem;">
+        <span>Amount to Pay:</span>
+        <span>{{ "%.2f"|format(order.grand_total) }} BDT</span>
+    </div>
+
+    <p style="text-align: center; font-weight: 600; margin-bottom: 1.5rem;">
+        Choose your preferred online payment gateway:
+    </p>
+
+    <div class="payment-options">
+        <a href="{{ url_for('enter_transaction_id', payment_gateway='bKash') }}" class="payment-btn bkash">
+            Pay with bKash
+        </a>
+        <a href="{{ url_for('enter_transaction_id', payment_gateway='Nagad') }}" class="payment-btn nagad">
+            Pay with Nagad
+        </a>
+        <a href="{{ url_for('enter_transaction_id', payment_gateway='Rocket') }}" class="payment-btn rocket">
+            Pay with Rocket
+        </a>
+    </div>
+    
+    <p class="form-text" style="margin-top: 2rem;">
+        <a href="{{ url_for('buy_now_form', product_id=order.product_id) }}">&larr; Go back</a>
+    </p>
+</div>
+{% endblock %}

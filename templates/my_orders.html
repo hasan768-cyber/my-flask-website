@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+{% block title %}My Orders - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="section-title">My Orders</h2>
+
+    <h4>Pending Verification</h4>
+    {% if not pending_orders %}
+        <div class="cart-empty" style="padding: 1rem; margin-top: 1rem;">You have no orders pending verification.</div>
+    {% else %}
+        <table class="admin-table">
+            
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Total</th>
+                    <th>Payment Details</th> 
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in pending_orders %}
+                <tr style="background-color: #fffbe6;"> <td>#{{ order.id }}</td>
+                    <td>{{ order.product_name }} ({{ order.size }}, x{{ order.quantity }})</td>
+                    <td>{{ "%.2f"|format(order.grand_total) }} BDT</td>
+                    <td>
+                        {{ order.payment_method }} <br>
+                        <small>TrxID: <strong>{{ order.trx_id }}</strong></small>
+                    </td>
+                    <td><strong style="color: #f6921e;">{{ order.status }}</strong></td> </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+    {% endif %}
+
+    <h4 style="margin-top: 2rem;">Order History</h4>
+    {% if not other_orders %}
+        <div class="cart-empty" style="padding: 1rem; margin-top: 1rem;">You have no previous orders.</div>
+    {% else %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in other_orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.product_name }} ({{ order.size }}, x{{ order.quantity }})</td>
+                    <td>{{ "%.2f"|format(order.grand_total) }} BDT</td>
+                    <td>{{ order.payment_method }}</td>
+                    <td><strong style="color: var(--color-success);">{{ order.status }}</strong></td> </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+</div>
+{% endblock %}

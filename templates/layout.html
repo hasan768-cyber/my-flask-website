@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Zyrae{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">Zyrae</a>
+            <form action="{{ url_for('search') }}" method="GET" class="search-form">
+                <input type="search" name="query" placeholder="Search products..." class="search-input">
+                <button type="submit" class="search-btn">&#128269;</button>
+            </form>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    
+                    {% if session['user_id'] %}
+                        {% if not session.get('is_admin') %} 
+                            <li><a href="{{ url_for('products') }}">Products</a></li>
+                            <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                            <li>
+                                <a href="{{ url_for('my_orders') }}" class="cart-icon">
+                                    My Orders
+                                    {% if pending_order_count > 0 %}
+                                        <span class="cart-count" style="background-color: #f6921e;">{{ pending_order_count }}</span> 
+                                    {% endif %}
+                                </a>
+                            </li> 
+                            <li>
+                                <a href="{{ url_for('cart') }}" class="cart-icon"> 
+                                    Cart
+                                    {% if cart_count > 0 %}
+                                        <span class="cart-count">{{ cart_count }}</span> 
+                                    {% endif %}
+                                </a>
+                            </li>
+                        {% endif %} 
+                        
+                        {% if session.get('is_admin') %}
+                            <li>
+                                <a href="{{ url_for('admin_dashboard') }}" class="cart-icon">
+                                    Admin
+                                    {% if admin_pending_count > 0 %}
+                                        <span class="cart-count" style="background-color: var(--color-error);">{{ admin_pending_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <li><a href="{{ url_for('profile') }}" class="profile-link">Profile</a></li> 
+                        {% else %}
+                        <li><a href="{{ url_for('products') }}">Products</a></li>
+                        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                        <li><a href="{{ url_for('login') }}">Login</a></li>
+                        <li><a href="{{ url_for('register') }}">Register</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class="flash-messages">
+            {% for category, message in messages %}
+                <li class="flash {{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2025 Zyrae. All Rights Reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

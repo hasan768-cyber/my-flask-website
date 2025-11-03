@@ -1,0 +1,116 @@
+{% extends 'layout.html' %}
+{% block title %}Admin Dashboard - Zyrae{% endblock %}
+
+{% block content %}
+<header class="admin-header">
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+
+<div class="container">
+    
+    <h2 class="section-title" style="margin-top: 2rem;">All Orders</h2>
+    <p>View all orders. Pending orders are shown first.</p>
+    
+    {% if not all_orders %}
+        <div class="cart-empty" style="padding: 1rem; margin-top: 1rem;">No orders found.</div>
+    {% else %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product (Size, Qty)</th>
+                    <th>Total</th>
+                    <th>Payment / TrxID</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            
+            <tbody>
+                {% for order in all_orders %}
+                <tr {% if order.status == 'Pending' %} style="background-color: #fffbe6;" {% endif %}> <td>#{{ order.id }}</td>
+                    <td>
+                        {{ order.customer_name }}<br>
+                        <small>{{ order.customer_phone }}</small>
+                    </td>
+                    <td>{{ order.product_name }} ({{ order.size }}, x{{ order.quantity }})</td>
+                    <td>{{ "%.2f"|format(order.grand_total) }} BDT</td>
+                    <td>
+                        {{ order.payment_method }}
+                        {% if order.trx_id %} <br><small><strong>TrxID:</strong> {{ order.trx_id }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.status == 'Pending' %}
+                            <strong style="color: #f6921e;">{{ order.status }}</strong>
+                        {% elif order.status == 'Confirmed' %}
+                            <strong style="color: var(--color-success);">{{ order.status }}</strong>
+                        {% else %}
+                            {{ order.status }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.status == 'Pending' %}
+                        <form action="{{ url_for('admin_confirm_order', order_id=order.id) }}" method="POST"
+                              onsubmit="return confirm('Verify TrxID manually first! Confirm order?');">
+                            <button type="submit" class="btn btn-primary" style="padding: 0.5rem; background-color: var(--color-success);">
+                                Confirm
+                            </button>
+                        </form>
+                        {% else %}
+                            - {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+    {% endif %}
+    
+    <h2 class="section-title" style="margin-top: 3rem;">Manage Products</h2>
+    <div class="admin-actions">
+        <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary">Add New Product</a>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price (BDT)</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td><img src="{% if product.image_url.startswith('http') %}{{ product.image_url }}{% else %}{{ url_for('static', filename=product.image_url) }}{% endif %}" alt="{{ product.name }}"></td>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ "%.2f"|format(product.price) }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    <div class="admin-table-actions">
+                        <a href="{{ url_for('admin_edit_product', product_id=product.id) }}" class="btn btn-secondary" style="padding: 0.5rem;">Edit</a>
+                        <form action="{{ url_for('admin_delete_product', product_id=product.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                            <button type="submit" class="btn btn-danger" style="padding: 0.5rem;">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+             <tr>
+                <td colspan="7" style="text-align: center;">No products added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

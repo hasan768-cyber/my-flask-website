@@ -1,0 +1,180 @@
+{% extends 'layout.html' %}
+{% block title %}Shipping Details - Zyrae{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 700px;" data-price="{{ product.price }}">
+    <h2 class="form-title">Shipping Details</h2>
+    
+    <div class="cart-summary" style="margin-bottom: 2rem;">
+        <h4>Your Order:</h4>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+             <div>
+                <img src="{% if product.image_url.startswith('http') %}{{ product.image_url }}{% else %}{{ url_for('static', filename=product.image_url) }}{% endif %}" alt="{{ product.name }}" style="width: 60px; height: 60px; border-radius: 4px; margin-right: 10px;">
+                <strong>{{ product.name }}</strong>
+            </div>
+            <strong>{{ "%.2f"|format(product.price) }} BDT</strong>
+        </div>
+    </div>
+
+    <form action="{{ url_for('place_order') }}" method="POST">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+        {% if addresses %}
+            <div class="form-group">
+                <label for="saved_address_select">Select Saved Address (Optional)</label>
+                <select id="saved_address_select" class="form-control">
+                    <option value="">-- Select an address to auto-fill --</option>
+                    {% for address in addresses %}
+                    <option value="{{ address.id }}" 
+                            data-name="{{ address.recipient_name }}" 
+                            data-address="{{ address.full_address }}" 
+                            data-phone="{{ address.phone }}">
+                        {{ address.label }}: {{ address.recipient_name }}, {{ address.full_address }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <small>Or fill the details manually below.</small>
+            </div>
+            <hr>
+        {% endif %}
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="full_address">Full Address (Thana, District, ZIP) *</label>
+            <textarea id="full_address" name="full_address" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="mobile">Mobile Number *</label>
+            <input type="tel" id="mobile" name="mobile" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <div class="form-group" style="flex: 1;">
+                <label for="quantity">Quantity *</label>
+                <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1" required>
+            </div>
+            <div class="form-group" style="flex: 2;">
+                <label for="size">Select Size *</label>
+                <select id="size" name="size" class="form-control" required>
+                    <option value="">-- Select Size --</option>
+                    {% if available_sizes %}
+                        {% for size in available_sizes %}
+                            <option value="{{ size }}">{{ size }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="One Size">One Size</option> 
+                    {% endif %}
+                </select>
+                {% if not available_sizes %}
+                    <small>Size not specified for this product.</small>
+                {% endif %}
+            </div>
+            </div>
+        
+        <div class="form-group">
+            <label for="delivery_location">Delivery Location *</label>
+            <select id="delivery_location" name="delivery_location" class="form-control" required>
+                <option value="" data-charge="0">-- Select Location --</option>
+                <option value="Inside Dhaka" data-charge="80">Inside Dhaka (80 BDT)</option>
+                <option value="Outside Dhaka" data-charge="140">Outside Dhaka (140 BDT)</option>
+            </select>
+        </div>
+
+        <hr style="margin: 1.5rem 0;">
+
+        <h4 style="margin-bottom: 1rem;">Payment Method</h4>
+        <div class="form-group payment-method-option">
+            <input type="radio" id="cod" name="payment_method" value="Cash on Delivery" checked required>
+            <label for="cod">
+                <strong>Cash on Delivery</strong>
+                <small>Pay with cash when your order is delivered.</small>
+            </label>
+        </div>
+        <div class="form-group payment-method-option">
+            <input type="radio" id="online" name="payment_method" value="Online Payment" required>
+            <label for="online">
+                <strong>Online Payment</strong>
+                <small>Pay via bKash, Nagad, or Rocket and provide Transaction ID.</small>
+            </label>
+        </div>
+        
+        <div class="price-summary" style="margin-top: 1.5rem;">
+            <p>
+                <span>Subtotal:</span> 
+                <span id="subtotal">{{ "%.2f"|format(product.price) }}</span> BDT
+            </p>
+            <p>
+                <span>Delivery Charge:</span> 
+                <span id="delivery-fee">0.00</span> BDT
+            </p>
+            <hr>
+            <h4 class="grand-total">
+                <span>Grand Total:</span> 
+                <span id="grand-total">{{ "%.2f"|format(product.price) }}</span> BDT
+            </h4>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1.5rem;">
+            Place Order (Proceed)
+        </button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const productPrice = parseFloat(document.querySelector('.form-container').dataset.price);
+        const quantityInput = document.getElementById('quantity');
+        const deliveryInput = document.getElementById('delivery_location');
+        const subtotalEl = document.getElementById('subtotal');
+        const deliveryFeeEl = document.getElementById('delivery-fee');
+        const grandTotalEl = document.getElementById('grand-total');
+        
+        // --- Address auto-fill ---
+        const savedAddressSelect = document.getElementById('saved_address_select');
+        const nameInput = document.getElementById('name');
+        const addressInput = document.getElementById('full_address');
+        const mobileInput = document.getElementById('mobile');
+        
+        if (savedAddressSelect) {
+            savedAddressSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption.value) { 
+                    nameInput.value = selectedOption.dataset.name || '';
+                    addressInput.value = selectedOption.dataset.address || '';
+                    mobileInput.value = selectedOption.dataset.phone || '';
+                } else { 
+                    nameInput.value = '';
+                    addressInput.value = '';
+                    mobileInput.value = '';
+                }
+            });
+        }
+        // --- Auto-fill শেষ ---
+
+        // Total price calculation function
+        function updateTotalPrice() {
+            const quantity = parseInt(quantityInput.value) || 1;
+            const selectedDeliveryOption = deliveryInput.options[deliveryInput.selectedIndex];
+            const deliveryCharge = parseFloat(selectedDeliveryOption.dataset.charge) || 0;
+            const subtotal = productPrice * quantity;
+            const grandTotal = subtotal + deliveryCharge;
+            
+            subtotalEl.innerText = subtotal.toFixed(2);
+            deliveryFeeEl.innerText = deliveryCharge.toFixed(2);
+            grandTotalEl.innerText = grandTotal.toFixed(2);
+        }
+
+        // Event listeners
+        quantityInput.addEventListener('input', updateTotalPrice);
+        deliveryInput.addEventListener('change', updateTotalPrice);
+        // Initial calculation on page load
+        updateTotalPrice(); 
+    });
+</script>
+{% endblock %}

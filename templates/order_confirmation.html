@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block title %}Order Confirmed - Zyrae{% endblock %}
+
+{% block content %}
+<div class="container" style="text-align: center; padding: 4rem 0;">
+    
+    <h1 style="color: var(--color-success); font-size: 3rem; margin-bottom: 1rem;">&#10004;</h1>
+    
+    <h2 class="section-title">Thank You For Your Order, {{ session.get('last_order_details', {}).get('name', 'Customer') }}!</h2>
+    
+    {% if session.get('last_order_details') %}
+        
+        {% set order = session.pop('last_order_details', {}) %} 
+        
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+            Your order for <strong>{{ order.product_name }}</strong> (Total: {{ "%.2f"|format(order.grand_total) }} BDT) has been placed.
+        </p>
+        <p style="font-size: 1.1rem; margin-bottom: 2rem;">
+            It will be delivered to: <strong>{{ order.address }}</strong> via Cash on Delivery.
+        </p>
+
+    {% else %}
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+            Your payment has been confirmed and your order is being processed.
+        </p>
+    {% endif %}
+
+    <a href="{{ url_for('products') }}" class="btn btn-primary">Continue Shopping</a>
+</div>
+{% endblock %}
